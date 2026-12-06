@@ -1,0 +1,10 @@
+# Local tooling
+/.agents/
+/.codex/
+/skills-lock.json
+/.netlify/
+
+# Local credentials and environment files
+/.aws/
+/.env
+/.env.*
