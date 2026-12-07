@@ -1,99 +1,42 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Laundry Mart | Laundry Services</title>
+    <title>Assignment 3 | DOM Implementation</title>
     <link rel="stylesheet" href="./style.css" />
+    <script src="./script.js" defer></script>
   </head>
   <body>
-    <header class="navbar">
-      <a class="brand" href="./">Laundry Mart</a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="./" aria-current="page">Home</a>
-        <button type="button" data-dialog="services" aria-haspopup="dialog">
-          Services
-        </button>
-        <button type="button" data-dialog="about" aria-haspopup="dialog">
-          About Us
-        </button>
-        <button type="button" data-dialog="contact" aria-haspopup="dialog">
-          Contact Us
-        </button>
-      </nav>
-      <span class="user-label">Username</span>
+    <header>
+      <h1 id="greeting" aria-live="polite">Hello</h1>
     </header>
 
-    <main class="hero">
-      <div class="hero-copy">
-        <h1>
-          Revitalize Your<br />Clothes with Expert
-          <span>Laundry Services!</span>
-        </h1>
-        <p>
-          From premium dry cleaning to swift wash and fold, we deliver care and
-          convenience. Schedule a pickup and rediscover the freshness of your
-          clothes today!
-        </p>
-        <button
-          class="primary"
-          type="button"
-          data-dialog="booking"
-          aria-haspopup="dialog"
-        >
-          Book a service today!
+    <main>
+      <div class="colour-boxes">
+        <button type="button" class="colour-box" data-colour="red">Red</button>
+        <button type="button" class="colour-box" data-colour="blue">
+          Blue
+        </button>
+        <button type="button" class="colour-box" data-colour="green">
+          Green
+        </button>
+        <button type="button" class="colour-box" data-colour="yellow">
+          Yellow
         </button>
       </div>
-      <img
-        class="hero-image"
-        src="laundry-hero.webp"
-        alt="Blue washing machine with folded towels, detergent, and a yellow laundry basket"
-        width="864"
-        height="898"
-      />
+
+      <form id="greeting-form">
+        <input
+          type="text"
+          id="name"
+          name="name"
+          autocomplete="name"
+          aria-label="Your name"
+          placeholder="Enter your name"
+        />
+        <button type="submit">Greet</button>
+      </form>
     </main>
-
-    <dialog id="services" aria-labelledby="services-title">
-      <h2 id="services-title">Laundry services</h2>
-      <ul>
-        <li>Wash, dry, and fold</li>
-        <li>Ironing</li>
-        <li>Dry cleaning and stain removal</li>
-        <li>Express laundry and special garment care</li>
-      </ul>
-      <form method="dialog"><button type="submit">Close</button></form>
-    </dialog>
-
-    <dialog id="about" aria-labelledby="about-title">
-      <h2 id="about-title">About Laundry Mart</h2>
-      <p>
-        We take care of everyday laundry, delicate garments, and clothes that
-        need a quick turnaround.
-      </p>
-      <form method="dialog"><button type="submit">Close</button></form>
-    </dialog>
-
-    <dialog id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Contact Us</h2>
-      <p>
-        This is a demo site. The example contact address is
-        <a href="mailto:info@laundrymart.com">info@laundrymart.com</a>.
-      </p>
-      <form method="dialog"><button type="submit">Close</button></form>
-    </dialog>
-
-    <dialog id="booking" aria-labelledby="booking-title">
-      <h2 id="booking-title">Book a service</h2>
-      <p>This is a demo site. Pickup bookings aren’t collected.</p>
-      <form method="dialog"><button type="submit">Close</button></form>
-    </dialog>
-
-    <script>
-      for (const button of document.querySelectorAll("[data-dialog]")) {
-        button.addEventListener("click", () => {
-          document.getElementById(button.dataset.dialog).showModal();
-        });
-      }
-    </script>
   </body>
 </html>
