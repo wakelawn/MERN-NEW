@@ -1,42 +1,261 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Assignment 3 | DOM Implementation</title>
+    <meta
+      name="description"
+      content="Explore Laundry Mart's services and request a laundry pickup."
+    />
+    <title>Laundry Mart | Laundry Services</title>
     <link rel="stylesheet" href="./style.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"
+      async
+    ></script>
     <script src="./script.js" defer></script>
   </head>
-  <body>
-    <header>
-      <h1 id="greeting" aria-live="polite">Hello</h1>
+  <body id="home">
+    <header class="site-header">
+      <div class="container navbar">
+        <a class="brand" href="#home">Laundry <span>Mart</span></a>
+        <nav aria-label="Main navigation">
+          <a href="#home">Home</a>
+          <a href="#services">Services</a>
+          <a href="#about">About Us</a>
+          <a href="#contact">Contact Us</a>
+        </nav>
+        <span class="user-label" id="user-name">Guest</span>
+      </div>
     </header>
 
     <main>
-      <div class="colour-boxes">
-        <button type="button" class="colour-box" data-colour="red">Red</button>
-        <button type="button" class="colour-box" data-colour="blue">
-          Blue
-        </button>
-        <button type="button" class="colour-box" data-colour="green">
-          Green
-        </button>
-        <button type="button" class="colour-box" data-colour="yellow">
-          Yellow
-        </button>
-      </div>
+      <section class="container hero" aria-labelledby="hero-title">
+        <div>
+          <h1 id="hero-title">
+            Revitalize your clothes with <span>expert laundry services.</span>
+          </h1>
+          <p>
+            From dry cleaning to wash and fold, we give your clothes the care
+            they need. Book a pickup and leave laundry day to us.
+          </p>
+          <a class="button primary" href="#services"
+            >Book a Service Today <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="hero-image">
+          <img
+            src="./laundry-hero.webp"
+            width="864"
+            height="898"
+            alt="Blue washing machine with folded towels and a yellow laundry basket"
+          />
+        </div>
+      </section>
 
-      <form id="greeting-form">
-        <input
-          type="text"
-          id="name"
-          name="name"
-          autocomplete="name"
-          aria-label="Your name"
-          placeholder="Enter your name"
-        />
-        <button type="submit">Greet</button>
-      </form>
+      <section class="achievements" aria-labelledby="achievements-title">
+        <div class="container achievements-row">
+          <h2 id="achievements-title">Our Achievements</h2>
+          <dl>
+            <div>
+              <dt>Laundry services</dt>
+              <dd>15+</dd>
+            </div>
+            <div>
+              <dt>Happy customers</dt>
+              <dd>240+</dd>
+            </div>
+            <div>
+              <dt>Years of experience</dt>
+              <dd>2+</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="booking" id="services" aria-labelledby="services-title">
+        <div class="container booking-grid">
+          <div class="card catalogue">
+            <h2 id="services-title">Our Services</h2>
+            <p class="muted">Choose the services you need for your pickup.</p>
+            <ul id="service-list" class="service-list"></ul>
+            <p class="cart-tip">
+              Add items to the cart, then book your pickup.
+            </p>
+          </div>
+
+          <div class="booking-sidebar">
+            <section class="card cart" aria-labelledby="cart-title">
+              <h3 id="cart-title">Added Items</h3>
+              <table aria-labelledby="cart-title">
+                <thead>
+                  <tr>
+                    <th scope="col">No.</th>
+                    <th scope="col">Service</th>
+                    <th scope="col">Price</th>
+                  </tr>
+                </thead>
+                <tbody id="cart-items">
+                  <tr>
+                    <td colspan="3" class="cart-empty">No items added yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="cart-total">
+                <span>Total Amount</span>
+                <output id="cart-total" aria-live="polite">₹0.00</output>
+              </div>
+            </section>
+
+            <form
+              class="card booking-form"
+              id="booking-form"
+              aria-labelledby="booking-title"
+            >
+              <h3 id="booking-title">Book Now</h3>
+              <label class="full-name"
+                >Full name
+                <input
+                  name="name"
+                  autocomplete="name"
+                  placeholder="Your full name"
+                  required
+                />
+              </label>
+              <label
+                >Email
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  required
+                />
+              </label>
+              <label
+                >Phone number
+                <input
+                  type="tel"
+                  name="phone"
+                  autocomplete="tel"
+                  placeholder="+91 98765 43210"
+                  required
+                />
+              </label>
+              <button class="button primary" type="submit">Book Now</button>
+              <p class="form-message" id="booking-message" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="container qualities"
+        id="about"
+        aria-labelledby="about-title"
+      >
+        <h2 id="about-title">Why Laundry Mart?</h2>
+        <div class="quality-grid">
+          <article>
+            <span class="quality-icon" aria-hidden="true">✦</span>
+            <h3>Premium Services</h3>
+            <p>Careful cleaning for everyday clothes and delicate fabrics.</p>
+          </article>
+          <article>
+            <span class="quality-icon" aria-hidden="true">✉</span>
+            <h3>Quick Support</h3>
+            <p>
+              Get help with your order, from choosing a service to arranging
+              pickup.
+            </p>
+          </article>
+          <article>
+            <span class="quality-icon" aria-hidden="true">◷</span>
+            <h3>Timely Delivery</h3>
+            <p>Convenient pickup and delivery arranged around your schedule.</p>
+          </article>
+          <article>
+            <span class="quality-icon" aria-hidden="true">₹</span>
+            <h3>Affordable Prices</h3>
+            <p>See what each service costs before you submit your booking.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="newsletter" aria-labelledby="newsletter-title">
+        <div class="container newsletter-row">
+          <h2 id="newsletter-title">Subscribe to our newsletter.</h2>
+          <form id="newsletter-form" aria-labelledby="newsletter-title">
+            <label
+              >Full name
+              <input
+                name="name"
+                autocomplete="name"
+                placeholder="Your full name"
+                required
+              />
+            </label>
+            <label
+              >Email
+              <input
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+            </label>
+            <button class="button newsletter-button" type="submit">
+              Subscribe
+            </button>
+            <p class="form-message" id="newsletter-message" role="status"></p>
+          </form>
+        </div>
+      </section>
     </main>
+
+    <footer id="contact">
+      <div class="container footer-grid">
+        <div>
+          <a class="brand" href="#home">Laundry <span>Mart</span></a>
+          <p>Laundry care for everyday loads and special garments.</p>
+        </div>
+        <div>
+          <h2>Important Links</h2>
+          <a href="#about">About Us</a>
+          <a href="#services">Services &amp; Pricing</a>
+          <a href="#pickup-faq">Pickup FAQ</a>
+        </div>
+        <div>
+          <h2>Contact Us</h2>
+          <a id="support-email" hidden></a>
+          <details id="pickup-faq">
+            <summary>How do pickups work?</summary>
+            <p>
+              Send a booking request and we’ll contact you to arrange a pickup
+              time.
+            </p>
+          </details>
+        </div>
+        <div>
+          <h2 id="social-title">Share Laundry Mart</h2>
+          <div class="social-links" aria-labelledby="social-title">
+            <a
+              id="facebook-link"
+              href="https://www.facebook.com/"
+              aria-label="Share on Facebook"
+              >f</a
+            >
+            <a
+              id="whatsapp-link"
+              href="https://www.whatsapp.com/"
+              aria-label="Share on WhatsApp"
+              >WA</a
+            >
+            <a id="x-link" href="https://x.com/" aria-label="Share on X">𝕏</a>
+          </div>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>
