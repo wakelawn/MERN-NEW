@@ -1,79 +1,99 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-IN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Laundry Wallah / Laundry Mart</title>
-  <style>
-    table, th, td {
-      border: 1px solid gray;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>Welcome to Laundry Wallah / Laundry Mart</h1>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laundry Mart | Laundry Services</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <a class="brand" href="./">Laundry Mart</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="./" aria-current="page">Home</a>
+        <button type="button" data-dialog="services" aria-haspopup="dialog">
+          Services
+        </button>
+        <button type="button" data-dialog="about" aria-haspopup="dialog">
+          About Us
+        </button>
+        <button type="button" data-dialog="contact" aria-haspopup="dialog">
+          Contact Us
+        </button>
+      </nav>
+      <span class="user-label">Username</span>
+    </header>
 
-  <main>
-    <p>
-      Welcome to Laundry Wallah / Laundry Mart, your one-stop shop for laundry.
-      We wash and dry everyday clothes and can iron and fold them for you.
-      We also dry-clean delicate garments and treat stubborn stains.
-      If you need your clothes back quickly, ask about our express service.
-      We take care of your garments as if they were our own.
-    </p>
+    <main class="hero">
+      <div class="hero-copy">
+        <h1>
+          Revitalize Your<br />Clothes with Expert
+          <span>Laundry Services!</span>
+        </h1>
+        <p>
+          From premium dry cleaning to swift wash and fold, we deliver care and
+          convenience. Schedule a pickup and rediscover the freshness of your
+          clothes today!
+        </p>
+        <button
+          class="primary"
+          type="button"
+          data-dialog="booking"
+          aria-haspopup="dialog"
+        >
+          Book a service today!
+        </button>
+      </div>
+      <img
+        class="hero-image"
+        src="laundry-hero.webp"
+        alt="Blue washing machine with folded towels, detergent, and a yellow laundry basket"
+        width="864"
+        height="898"
+      />
+    </main>
 
-    <img src="laundry-illustration.png" alt="Illustration of a washing machine, detergent, and a laundry basket" width="200" height="219">
-
-    <section>
-      <h2>Our Services</h2>
+    <dialog id="services" aria-labelledby="services-title">
+      <h2 id="services-title">Laundry services</h2>
       <ul>
-        <li>Washing and Drying</li>
-        <li>Ironing and Folding</li>
-        <li>Dry Cleaning</li>
-        <li>Stain Removal</li>
-        <li>Express Services</li>
-        <li>Special Garment Care</li>
-        <li>And more...</li>
+        <li>Wash, dry, and fold</li>
+        <li>Ironing</li>
+        <li>Dry cleaning and stain removal</li>
+        <li>Express laundry and special garment care</li>
       </ul>
-    </section>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
 
-    <section>
-      <h2>Price List</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Service</th>
-            <th scope="col">Price</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Washing and Drying</td>
-            <td>$10.00</td>
-          </tr>
-          <tr>
-            <td>Ironing and Folding</td>
-            <td>$5.00</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+    <dialog id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About Laundry Mart</h2>
+      <p>
+        We take care of everyday laundry, delicate garments, and clothes that
+        need a quick turnaround.
+      </p>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
 
-    <section id="book">
-      <h2>Book Now</h2>
-      <form action="#book">
-        <label>Name: <input type="text" autocomplete="name" required></label>
-        <label>Email: <input type="email" autocomplete="email" required></label>
-        <label>Phone: <input type="tel" autocomplete="tel" required></label>
-        <button type="submit">Submit</button>
-      </form>
-    </section>
-  </main>
+    <dialog id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact Us</h2>
+      <p>
+        This is a demo site. The example contact address is
+        <a href="mailto:info@laundrymart.com">info@laundrymart.com</a>.
+      </p>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
 
-  <footer>
-    <p>Contact us at: <a href="mailto:info@laundrymart.com">info@laundrymart.com</a></p>
-  </footer>
-</body>
+    <dialog id="booking" aria-labelledby="booking-title">
+      <h2 id="booking-title">Book a service</h2>
+      <p>This is a demo site. Pickup bookings aren’t collected.</p>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
+
+    <script>
+      for (const button of document.querySelectorAll("[data-dialog]")) {
+        button.addEventListener("click", () => {
+          document.getElementById(button.dataset.dialog).showModal();
+        });
+      }
+    </script>
+  </body>
 </html>
