@@ -1,5 +1,7 @@
 # Daylist — MERN to-do app
 
+[Open the hosted demo](https://daylist-wakelawn.onrender.com) · Temporary data, manual deployments.
+
 Create, edit, complete, reopen and delete tasks. Search titles and notes or filter by status. Express serves the React build and JSON API on one origin.
 
 ## Run locally
