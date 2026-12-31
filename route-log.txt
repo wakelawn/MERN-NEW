@@ -1,0 +1,22 @@
+▶ Laundry site routes
+  ✔ GET / → 200 (54.070095ms)
+  ✔ GET /home → 200 (10.503978ms)
+  ✔ GET /about → 200 (8.384655ms)
+  ✔ GET /services → 200 (6.643821ms)
+  ✔ GET /contact → 200 (11.312178ms)
+  ✔ GET /about?source=home → 200 (4.616402ms)
+  ✔ GET /style.css → 200 (8.244924ms)
+  ✔ GET /laundry-hero.webp → 200 (13.281073ms)
+  ✔ GET /missing → 404 (11.667156ms)
+  ✔ GET /server.js → 404 (9.202122ms)
+  ✔ HEAD /home → 200 without body (16.91327ms)
+  ✔ POST /contact → 405 (4.173925ms)
+✔ Laundry site routes (182.59991ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.775589
