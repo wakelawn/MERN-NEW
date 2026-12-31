@@ -33,14 +33,14 @@ Methods other than GET and HEAD receive 405 with an Allow header. If a file cann
 
 Run `npm test` to start a temporary server on an available port and run the [HTTP tests](./server.test.js). The [saved test log](./route-log.txt) shows the results for pages, assets, query strings, missing routes and HTTP methods.
 
-Headless Chrome also loaded the following page titles on port 3000.
+Select a path to view its screenshot captured in Chrome on port 3000.
 
 | Path | Browser title |
 | --- | --- |
-| /home | Neighbourhood laundry &#124; Fold Laundry |
-| /about | About us &#124; Fold Laundry |
-| /services | Services &#124; Fold Laundry |
-| /contact | Contact &#124; Fold Laundry |
-| /missing | Error 404 &#124; Fold Laundry |
+| [/home](./screenshots/home.png) | Neighbourhood laundry &#124; Fold Laundry |
+| [/about](./screenshots/about.png) | About us &#124; Fold Laundry |
+| [/services](./screenshots/services.png) | Services &#124; Fold Laundry |
+| [/contact](./screenshots/contact.png) | Contact &#124; Fold Laundry |
+| [/missing](./screenshots/404.png) | Error 404 &#124; Fold Laundry |
 
 [Previous assignment · React custom hooks](https://github.com/wakelawn/MERN-NEW/tree/task-5-usefetch)
