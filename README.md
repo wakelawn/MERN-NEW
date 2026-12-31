@@ -1,26 +1,55 @@
-# MERN Assignments
+# Task 5 · React Custom Hooks
 
-## Assignment 4: Laundry Services Web App
+Stockroom is a searchable product catalog built with React 19, Vite and CSS. It uses a reusable [`useFetch` hook](./useFetch.js) to load product names, photos and USD prices from the [Platzi Fake Store API](https://api.escuelajs.co/api/v1/products).
 
-Open [index.html](./index.html) to explore services, add them to the cart, and request a pickup. No build step is required. Use a local web server or GitHub Pages to test live email delivery.
+## Run locally
 
-### EmailJS setup
+Use Node.js 22.12 or newer and npm. The assignment lives on the `task-5-usefetch` branch.
 
-1. Connect your mail service in the [EmailJS dashboard](https://dashboard.emailjs.com/).
-2. Create a booking template addressed to **your own inbox**. Set Reply To to `{{customer_email}}` and include `{{customer_name}}`, `{{customer_email}}`, `{{customer_phone}}`, `{{order_items}}`, and `{{order_total}}` in the message.
-3. For a customer confirmation, [link a second EmailJS template](https://www.emailjs.com/docs/user-guide/auto-reply/) addressed to `{{customer_email}}`. It can use the same fields; tell the customer you received their request and will contact them to arrange pickup.
-4. Set `publicKey`, `serviceId`, and `bookingTemplateId` in [script.js](./script.js). Use the public key, not a private key. If your EmailJS account uses an origin allowlist, add the origin that serves the app.
+```bash
+git clone --branch task-5-usefetch https://github.com/wakelawn/MERN-NEW.git
+cd MERN-NEW
+npm ci
+npm run dev
+```
 
-For live newsletter signups, set `newsletterTemplateId` to a second owner-addressed template using `{{subscriber_name}}` and `{{subscriber_email}}`. This sends signups to your inbox so you can add them to your mailing list; without it, signups are stored only in the current browser. Set `supportEmail` and the profile links in `siteConfig` to use your real contact details. Without profile URLs, the icons share the site instead.
+Open the local URL printed by Vite. The catalog needs an internet connection to load products. Type part of a product name to filter the results.
 
-## Assignment 3: DOM Implementation
+## Use the hook
 
-The previous page used DOM events to fill colour boxes and update a greeting. It is available in the repository’s commit history.
+Call `useFetch(url)` inside a React component. Changing the URL starts a new request.
 
-## Assignment 2: Laundry Services Hero Section
+```jsx
+import useFetch from './useFetch.js'
 
-The previous page had a navigation bar, a laundry illustration, and a “Book a service today!” button that opened a demo dialog. It is available in the repository’s commit history.
+function ProductCount() {
+  const { data, loading, error, retry } = useFetch(
+    'https://api.escuelajs.co/api/v1/products'
+  )
 
-## Assignment 1: Laundry Services Page
+  if (loading) return <p>Loading products…</p>
+  if (error) return <button onClick={retry}>Try again</button>
+  if (!Array.isArray(data)) return <p>Unexpected product data.</p>
 
-The previous version listed services and prices and included a demo booking form that checked required fields without sending bookings. It is available in the repository’s commit history.
+  return <p>{data.length} products</p>
+}
+```
+
+| Return value | Meaning |
+| --- | --- |
+| `data` | Parsed JSON on success, or `null` while loading or after a failure |
+| `loading` | `true` while the current request is pending |
+| `error` | The network, HTTP or JSON parsing error, or `null` |
+| `retry` | A function that requests the same URL again without reloading the page |
+
+## Design decisions
+
+- **Keep the hook reusable.** The hook checks HTTP status and parses JSON. The [catalog](./main.jsx) validates product fields and provides a fallback for missing photos.
+- **Prevent stale results.** `useEffect` cancels obsolete requests with `AbortController` when the URL changes, the user retries or the component unmounts.
+- **Keep search local.** Filtering the loaded products avoids a network request on every keystroke.
+
+## Test and build
+
+Run `npm test` to check loading, URL changes, cancellation, HTTP errors, malformed JSON, network failures and retries. The [tests](./useFetch.test.js) use mocked responses and run without the live API.
+
+Run `npm run build` to generate the production files in `dist/`.
