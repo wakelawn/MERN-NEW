@@ -81,5 +81,3 @@ Concurrent edits. Two tabs could overwrite the same field. A future version coul
 Duplicate submissions. A timeout can hide a successful creation. Reusing a request key on retries would let the server return the original task instead of inserting a duplicate.
 
 Private lists. If accounts are added, scope every read and write to the signed-in owner. A task ID alone does not establish ownership.
-
-[Previous assignment — Node.js server](https://github.com/wakelawn/MERN-NEW/tree/assignment-6-node-server)
