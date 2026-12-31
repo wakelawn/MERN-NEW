@@ -1,83 +1,61 @@
-# Assignment 7 — To-do list API plan
+# Daylist — MERN to-do app
 
-[Download the editable document](./Assignment-7.docx) or [view the PDF](./Assignment-7.pdf)
+[Open the hosted demo](https://daylist-wakelawn.onrender.com) · Temporary data, manual deployments.
 
-This design covers one personal list. The React app reads the list when it opens, sends changes as the user works and uses the returned task to refresh the screen. The URLs are proposed contracts. No API server is included for this assignment.
+Create, edit, complete, reopen and delete tasks. Search titles and notes or filter by status. Express serves the React build and JSON API on one origin.
 
-## CRUD overview
+## Run locally
 
-The example base URL is `https://todo.example/api/v1`. Append each path below to this URL. Requests with a body and responses with content use JSON.
+Install Node.js 22.24+ and start MongoDB locally, or use a MongoDB Atlas database.
 
-| Operation | Method and path | Success |
-| --- | --- | --- |
-| Create | POST /tasks | 201 Created with the new task |
-| Read list | GET /tasks | 200 OK with an array |
-| Read one | GET /tasks/{id} | 200 OK with one task |
-| Update | PATCH /tasks/{id} | 200 OK with the updated task |
-| Delete | DELETE /tasks/{id} | 204 No Content |
+```bash
+git clone --branch assignment-8-mern-todo https://github.com/wakelawn/MERN-NEW.git
+cd MERN-NEW
+npm ci
+cp .env.example .env
+npm run build
+npm start
+```
 
-## Add a task
+Open [localhost:3000](http://localhost:3000). Rebuild after editing the frontend.
 
-POST /tasks accepts a required title and an optional description. The server trims the title, defaults description to an empty string and sets completed to false. The client sends only the fields the user entered.
+- `MONGODB_URI` defaults to `mongodb://127.0.0.1:27017/daylist`. For Atlas, include the database name in the URI and allow network access from the server. Keep credentials in .env or the hosting provider's environment settings.
+- `PORT` defaults to 3000. Render supplies it automatically.
+
+## Part 1 — Express and MongoDB
+
+[Routes](api/routes.js) dispatch requests to [controllers](api/controller.js) for validation. The [service](api/service.js) performs database operations. MongoDB assigns ObjectIds, returned as string IDs. All paths below use the prefix `/api/v1`.
+
+| Request | Result |
+| --- | --- |
+| GET /tasks?q=milk&completed=false | 200 with matching tasks, newest first. Both filters are optional. |
+| POST /tasks | 201 with the created task and a Location header |
+| GET /tasks/:id | 200 with one task |
+| PATCH /tasks/:id | 200 with the updated task |
+| DELETE /tasks/:id | 204 with no body |
+
+Example POST body
 
 ```json
 {"title":"Buy milk","description":"Two cartons"}
 ```
 
-The database assigns the next identity value under a unique primary key. Two tasks can share a title and still be edited independently. The client cannot choose or change the ID.
+A title is required (1–120 characters). Notes are optional (up to 1,000 characters). Completion defaults to false. PATCH accepts any nonempty subset of those fields, for example `{"completed":true}`. Invalid input returns 400, missing tasks return 404 and database failures return 500.
 
-The 201 response includes a Location header pointing to /api/v1/tasks/42 and the saved task shown below. The examples use 42 as the generated ID.
+## Part 2 — React integration
 
-```json
-{"id":42,"title":"Buy milk","description":"Two cartons","completed":false}
-```
+- **Stale search results.** The [React client](client/main.jsx) debounces search and aborts obsolete requests. After each successful change it reloads the current view from MongoDB.
+- **Accidental overwrites.** The service uses an atomic partial update so checking a box leaves the title and notes intact.
+- **Visitor isolation.** An anonymous HTTP-only cookie scopes every database query. Use the same browser or Postman cookie jar throughout. Clearing cookies loses access to that list. This demo has no accounts or cross-device sync.
 
-## Read the list or a single task
+## Testing
 
-GET /tasks takes no body. It returns tasks in descending ID order so new items appear first. GET /tasks?completed=false shows pending tasks. Use true for finished tasks. An empty result returns 200 with [] so the app can show an empty list.
+Import the [Postman collection](tests/Daylist.postman_collection.json) and run it in order with cookies enabled. Its base variable points to the local API. It creates and deletes a sample task.
 
-```json
-[{"id":42,"title":"Buy milk","description":"Two cartons","completed":false}]
-```
+`npm test` runs the collection through Newman against a disposable MongoDB instance. The first run downloads MongoDB. Run `BROWSER_TEST=1 npm test` after building to include the mobile UI test with installed Chrome. On newer Ubuntu releases set `MONGOMS_DISTRO=ubuntu-22.04` if binary detection fails.
 
-GET /tasks/42 takes no body and returns 200 with the single object shown in the creation response. This lets the edit screen load one task directly without downloading the whole list.
+Local checks passed for 15 requests and 20 assertions, plus mobile CRUD, filtering, search, reload and separate browser sessions.
 
-## Edit, complete or reopen a task
+## Render deployment
 
-PATCH /tasks/42 accepts one or more of title, description and completed. Omitted fields keep their current values. To change the quantity, send the following body.
-
-```json
-{"description":"One carton"}
-```
-
-The 200 response contains the full updated task.
-
-```json
-{"id":42,"title":"Buy milk","description":"One carton","completed":false}
-```
-
-When the user checks the box, send {"completed":true}. To reopen it, send {"completed":false}. Sending the desired state makes repeated requests safe for the checkbox. The first request returns 200 with this body.
-
-```json
-{"id":42,"title":"Buy milk","description":"One carton","completed":true}
-```
-
-## Delete a task
-
-DELETE /tasks/42 takes no body. The server removes that task and returns 204 with no response body. The app can then remove the row without parsing JSON. A second deletion returns 404 because the task is already gone.
-
-## Errors and implementation challenges
-
-Invalid input. Return 400 for malformed JSON, a blank title, a non-boolean completed value, an empty patch or unknown fields. Use a consistent error shape so the app can show a useful message.
-
-```json
-{"error":{"code":"INVALID_TITLE","message":"Enter a task title."}}
-```
-
-Missing tasks. Return 404 with code TASK_NOT_FOUND when a valid ID no longer exists. Refresh the list if another tab deleted the task. Unexpected server failures return 500 with code INTERNAL_ERROR and a generic message.
-
-Concurrent edits. Two tabs could overwrite the same field. A future version could compare a task version before saving and ask the user to reload if it has changed.
-
-Duplicate submissions. A timeout can hide a successful creation. Reusing a request key on retries would let the server return the original task instead of inserting a duplicate.
-
-Private lists. If accounts are added, scope every read and write to the signed-in owner. A task ID alone does not establish ownership.
+Use a Node web service with build command `bash deploy/build.sh` and start command `bash deploy/start.sh`. Set MONGODB_URI before building for durable storage. Without it, the scripts run a temporary local MongoDB on the free service. Tasks can disappear on restart, spin-down or redeployment. Use sample data only.
