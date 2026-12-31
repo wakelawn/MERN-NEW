@@ -1,61 +1,82 @@
-# Daylist — MERN to-do app
+# Gatebook — Visitor Pass Management System
 
-[Open the hosted demo](https://daylist-wakelawn.onrender.com) · Temporary data, manual deployments.
+Gatebook helps a front desk manage visits across multiple locations. Visitors request appointments, hosts approve them, and security officers verify a photo and QR badge before recording entry or exit. The React app and Express API share one origin. MongoDB stores the records.
 
-Create, edit, complete, reopen and delete tasks. Search titles and notes or filter by status. Express serves the React build and JSON API on one origin.
+![Admin dashboard with visit counts and the searchable visitor register](screenshots/overview.png)
 
-## Run locally
+[Digital badge](screenshots/badge.png) · [Mobile verification](screenshots/verification.png) · [Scan history](screenshots/reports.png)
 
-Install Node.js 22.24+ and start MongoDB locally, or use a MongoDB Atlas database.
+## Run the demo
+
+Use Node.js 24, npm and a running MongoDB server. The scripts below use a POSIX shell. Choose an empty database for the demo.
 
 ```bash
-git clone --branch assignment-8-mern-todo https://github.com/wakelawn/MERN-NEW.git
+git clone --branch assignment-9-visitor-pass https://github.com/wakelawn/MERN-NEW.git
 cd MERN-NEW
 npm ci
 cp .env.example .env
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+```
+
+Paste the generated value into `JWT_SECRET` in `.env`. Set `MONGODB_URI` to your local or Atlas connection string including a database name. The default is `mongodb://127.0.0.1:27017/gatebook`. Leave messaging credentials blank for the demo.
+
+```bash
+npm run seed
 npm run build
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). Rebuild after editing the frontend.
+Open [localhost:3000](http://localhost:3000). Set `PORT` to change the port. Rebuild after changing the frontend. The [seed script](seed.js) refuses to overwrite an existing set of users. It creates nine visitors with initial avatars, three staff accounts, visits and sample logs. The sample passes have time windows relative to the seed run.
 
-- `MONGODB_URI` defaults to `mongodb://127.0.0.1:27017/daylist`. For Atlas, include the database name in the URI and allow network access from the server. Keep credentials in .env or the hosting provider's environment settings.
-- `PORT` defaults to 3000. Render supplies it automatically.
+### Demo accounts
 
-## Part 1 — Express and MongoDB
+All demo accounts use `GatebookDemo42!`. Use these credentials only in a private demo database.
 
-[Routes](api/routes.js) dispatch requests to [controllers](api/controller.js) for validation. The [service](api/service.js) performs database operations. MongoDB assigns ObjectIds, returned as string IDs. All paths below use the prefix `/api/v1`.
+| Role | Email | What to try |
+| --- | --- | --- |
+| Admin | admin@example.test | Add or deactivate staff, review counts, filter visits and export CSV |
+| Security | security@example.test | Issue badges, scan visitors and review entry and exit logs |
+| Host | host@example.test | Invite a registered visitor by email or approve and decline personal requests |
+| Visitor | visitor@example.test | Request a visit, open an issued QR pass and download the PDF |
 
-| Request | Result |
+### Walk through a visit
+
+1. Sign in as the visitor or register with a JPEG, PNG or WebP photo below 2.8 MB. Choose **New visit**, select a host and provide a location, purpose and time window. For immediate entry, start the visit a few minutes before now and end it within 24 hours.
+2. Sign in as the assigned host and select **Approve**. A host invitation to an already registered visitor is approved automatically. The inbox records requests, decisions and badge issuance. Use Refresh to pick up changes from another session.
+3. Sign in as security and choose **Issue pass**. The visitor can now use **View pass** and **Download PDF**.
+4. Open **Scan pass** on the security account. Scan the QR from a second device or paste the code below it. Choose **Verify pass**, compare the photo and select **Check in**. Camera access needs permission and localhost or HTTPS.
+5. Verify the badge again to check out. Open **Reports** to search by visitor, filter by location or direction and export the matching rows. The dashboard counts all visits, unexpired pending requests, people currently inside and completed departures.
+
+Use different browser profiles for simultaneous roles. Dates display in the browser's local time. The PDF and CSV use UTC.
+
+## Configuration
+
+For a clean installation, skip the seed. Set `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10–128 characters) in .env, run `npm run admin` once and remove those three settings. Create hosts and security accounts through **Staff**. Never commit .env. For HTTPS hosting set `NODE_ENV=production` to require secure cookies.
+
+| Channel | Configuration |
 | --- | --- |
-| GET /tasks?q=milk&completed=false | 200 with matching tasks, newest first. Both filters are optional. |
-| POST /tasks | 201 with the created task and a Location header |
-| GET /tasks/:id | 200 with one task |
-| PATCH /tasks/:id | 200 with the updated task |
-| DELETE /tasks/:id | 204 with no body |
+| In-app inbox | Always enabled. No provider account needed. |
+| Email | Set SMTP_HOST, SMTP_PORT (default 587), SMTP_USER, SMTP_PASS and MAIL_FROM. Port 465 uses implicit TLS. |
+| SMS | Set TWILIO_SID, TWILIO_TOKEN and TWILIO_FROM. Visitors supply an optional international phone number starting with +. |
+| Local testing | DISABLE_DELIVERY=1 prevents external sends. Tests enable this automatically. |
 
-Example POST body
+Provider credentials enable real delivery attempts and may incur charges. The Notifications collection records provider acceptance or failure. No automated delivery retries are configured.
 
-```json
-{"title":"Buy milk","description":"Two cartons"}
+## Design and implementation challenges
+
+- **Authorization.** [Authentication](api/auth.js) uses salted scrypt password hashes and eight-hour JWTs in HTTP-only cookies. The server checks current role and active status on each request. Public registration always creates a visitor. Hosts and visitors see only their own appointments.
+- **Photos and privacy.** Sharp resizes uploads to 240 × 240 pixels. QR codes contain a random pass token. Only authenticated staff at the desk can verify that token. A photo comparison is still a manual step.
+- **Duplicate scans.** [Badge routes](api/badges.js) use the appointment ID as the pass key. A conditional MongoDB update permits only one transition from Issued to Inside, then Inside to Exited. Departures remain possible after expiry. The pass stores its history atomically. CheckLogs is written separately, so a database interruption can require reconciliation.
+- **Data model.** Users and Visitors store accounts and profiles. Appointments link hosts, visitors and locations. Passes hold admission state. CheckLogs records time, location, direction and operator. Notifications powers the inbox.
+- **Scope.** This is a single-organization classroom app. Locations are labels. Visitor email and phone ownership are not verified. Use fictional data for demonstrations.
+
+## Tests
+
+```bash
+npm test
+BROWSER_TEST=1 npm test
 ```
 
-A title is required (1–120 characters). Notes are optional (up to 1,000 characters). Completion defaults to false. PATCH accepts any nonempty subset of those fields, for example `{"completed":true}`. Invalid input returns 400, missing tasks return 404 and database failures return 500.
+The first command runs [integration tests](tests/run.js) with an isolated MongoDB process. The first run downloads the binary. On newer Ubuntu versions, set `MONGOMS_DISTRO=ubuntu-22.04` if needed. The browser suite also requires the production build and Google Chrome. It regenerates the screenshots using temporary demo records.
 
-## Part 2 — React integration
-
-- **Stale search results.** The [React client](client/main.jsx) debounces search and aborts obsolete requests. After each successful change it reloads the current view from MongoDB.
-- **Accidental overwrites.** The service uses an atomic partial update so checking a box leaves the title and notes intact.
-- **Visitor isolation.** An anonymous HTTP-only cookie scopes every database query. Use the same browser or Postman cookie jar throughout. Clearing cookies loses access to that list. This demo has no accounts or cross-device sync.
-
-## Testing
-
-Import the [Postman collection](tests/Daylist.postman_collection.json) and run it in order with cookies enabled. Its base variable points to the local API. It creates and deletes a sample task.
-
-`npm test` runs the collection through Newman against a disposable MongoDB instance. The first run downloads MongoDB. Run `BROWSER_TEST=1 npm test` after building to include the mobile UI test with installed Chrome. On newer Ubuntu releases set `MONGOMS_DISTRO=ubuntu-22.04` if binary detection fails.
-
-Local checks passed for 15 requests and 20 assertions, plus mobile CRUD, filtering, search, reload and separate browser sessions.
-
-## Render deployment
-
-Use a Node web service with build command `bash deploy/build.sh` and start command `bash deploy/start.sh`. Set MONGODB_URI before building for durable storage. Without it, the scripts run a temporary local MongoDB on the free service. Tasks can disappear on restart, spin-down or redeployment. Use sample data only.
+Coverage includes role restrictions, staff deactivation, photo registration, host approval, invitations, PDF output, time restrictions, simultaneous scans, checkout, the inbox and mobile verification through a simulated camera. Physical camera hardware and live email or SMS delivery are outside the automated tests.
