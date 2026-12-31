@@ -1,10 +1,8 @@
 node_modules/
 dist/
-.netlify/
 .agents/
 skills-lock.json
 
 .env
 .env.*
 !.env.example
-/mongod
