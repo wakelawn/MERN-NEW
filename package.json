@@ -1,0 +1,1 @@
+{"name":"product-index","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node --test"},"dependencies":{"react":"^19.3.1","react-dom":"^19.3.1","vite":"^7.3.8"},"devDependencies":{"react-test-renderer":"^19.3.1"}}
